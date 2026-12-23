@@ -40,7 +40,7 @@ header img{width:120px;background:#fff;border-radius:16px;padding:6px}
 </footer>
 <script>
 // તમારી Google Sheet ની CSV લિંક નીચે અવતરણ ચિહ્નોની વચ્ચે મૂકો
-const SHEET_URL = "";
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/1TYnSk-6LUlDLx1c9vztLk0ZcOpUymbYl0Y7ns_eYrmA/gviz/tq?tqx=out:csv&headers=1";
 // કૉલમ: વિભાગ, શીર્ષક, લિંક
 let items = [], tab = "બધું";
 const $ = id => document.getElementById(id);
@@ -62,6 +62,6 @@ function draw(){
 $("q").oninput=draw;
 draw();
 if(SHEET_URL)fetch(SHEET_URL).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
-  items=parseCSV(t).slice(1).map(r=>({s:(r[0]||"").trim(),t:(r[1]||"").trim(),u:(r[2]||"").trim()})).filter(x=>x.s&&x.t&&/^(https?:\/\/|[\w.-]+\.html$)/.test(x.u));draw()
+  items=parseCSV(t).slice(1).map(r=>({s:(r[0]||"").trim().replace(/^TET[\s-]*([12])$/i,"TET-$1"),t:(r[1]||"").trim(),u:(r[2]||"").trim()})).filter(x=>x.s&&x.t&&/^(https?:\/\/|[\w.-]+\.html$)/.test(x.u));draw()
 }).catch(()=>{$("list").textContent="સાહિત્ય લોડ થયું નહીં. ઇન્ટરનેટ તપાસી ફરી ખોલો."});
 </script></body></html>
