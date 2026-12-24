@@ -25,9 +25,10 @@ main a small{display:block;font-weight:400;color:#56647e}
 footer{text-align:center;padding:24px 12px;font-size:.85rem}
 footer a{font-size:1.6rem;margin:0 7px;text-decoration:none}
 header img{width:120px;background:#fff;border-radius:16px;padding:6px}
+#subs{padding-top:0}#subs[hidden]{display:none}
 </style></head><body>
 <header><img src="logo.png" alt="VISHALGYAN લોગો"><h1>VISHAL GYAN</h1><p>Expanding Horizons through Knowledge</p></header>
-<nav id="tabs" aria-label="વિભાગ"></nav>
+<nav id="tabs" aria-label="વિભાગ"></nav><nav id="subs" aria-label="પેટા વિભાગ"></nav>
 <main><input id="q" type="search" placeholder="સાહિત્ય શોધો"><div id="list" aria-live="polite"></div></main>
 <footer>
 <a href="https://instagram.com/vishalgyan007" aria-label="Instagram">📸</a>
@@ -41,8 +42,8 @@ header img{width:120px;background:#fff;border-radius:16px;padding:6px}
 <script>
 // તમારી Google Sheet ની CSV લિંક નીચે અવતરણ ચિહ્નોની વચ્ચે મૂકો
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/1TYnSk-6LUlDLx1c9vztLk0ZcOpUymbYl0Y7ns_eYrmA/gviz/tq?tqx=out:csv&headers=1";
-// કૉલમ: વિભાગ, શીર્ષક, લિંક
-let items = [], tab = "બધું";
+// કૉલમ: વિભાગ, શીર્ષક, લિંક, પેટા વિભાગ
+let items = [], tab = "બધું", sub = "";
 const $ = id => document.getElementById(id);
 function parseCSV(t){
   const rows=[[""]];let quoted=false;
@@ -52,16 +53,19 @@ function parseCSV(t){
   return rows;
 }
 function draw(){
-  const tabs=["બધું",...new Set(["TET-1","TET-2","HTAT","મોક ટેસ્ટ",...items.map(x=>x.s)])];
-  $("tabs").replaceChildren(...tabs.map(n=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",n==tab);b.onclick=()=>{tab=n;draw()};return b}));
+  const tabs=["બધું",...new Set(["TET-1","TET-2","HTAT","MOCK TEST",...items.map(x=>x.s)])];
+  $("tabs").replaceChildren(...tabs.map(n=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",n==tab);b.onclick=()=>{tab=n;sub="";draw()};return b}));
   const q=$("q").value.trim().toLowerCase();
-  const shown=items.filter(x=>(tab=="બધું"||x.s==tab)&&(x.t+x.s).toLowerCase().includes(q));
-  $("list").replaceChildren(...shown.map(x=>{const a=document.createElement("a");a.href=x.u;a.target="_blank";a.rel="noopener";a.textContent=x.t;const s=document.createElement("small");s.textContent=x.s;a.append(s);return a}));
+  const names=[...new Set(items.filter(x=>x.s==tab&&x.p).map(x=>x.p))];
+  $("subs").hidden=!names.length;
+  $("subs").replaceChildren(...["",...names].map(n=>{const b=document.createElement("button");b.textContent=n||"તમામ";b.setAttribute("aria-pressed",n==sub);b.onclick=()=>{sub=n;draw()};return b}));
+  const shown=items.filter(x=>(tab=="બધું"||x.s==tab)&&(!sub||x.p==sub)&&(x.t+x.s+x.p).toLowerCase().includes(q));
+  $("list").replaceChildren(...shown.map(x=>{const a=document.createElement("a");a.href=x.u;a.target="_blank";a.rel="noopener";a.textContent=x.t;const s=document.createElement("small");s.textContent=x.p?x.s+" › "+x.p:x.s;a.append(s);return a}));
   if(!shown.length)$("list").textContent="આ વિભાગમાં સાહિત્ય ટૂંક સમયમાં ઉમેરાશે.";
 }
 $("q").oninput=draw;
 draw();
 if(SHEET_URL)fetch(SHEET_URL).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
-  items=parseCSV(t).slice(1).map(r=>({s:(r[0]||"").trim().replace(/^TET[\s-]*([12])$/i,"TET-$1"),t:(r[1]||"").trim(),u:(r[2]||"").trim()})).filter(x=>x.s&&x.t&&/^(https?:\/\/|[\w.-]+\.html$)/.test(x.u));draw()
+  items=parseCSV(t).slice(1).map(r=>({s:(r[0]||"").trim().replace(/^TET[\s-]*([12])$/i,"TET-$1").replace(/^(મોક ટેસ્ટ|mock[\s-]*test)$/i,"MOCK TEST"),t:(r[1]||"").trim(),u:(r[2]||"").trim(),p:(r[3]||"").trim()})).filter(x=>x.s&&x.t&&/^(https?:\/\/|[\w.-]+\.html$)/.test(x.u));draw()
 }).catch(()=>{$("list").textContent="સાહિત્ય લોડ થયું નહીં. ઇન્ટરનેટ તપાસી ફરી ખોલો."});
 </script></body></html>
